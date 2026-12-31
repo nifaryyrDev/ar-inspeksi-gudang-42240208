@@ -1,0 +1,13 @@
+{
+  "gudang": "Gudang Logistik STMIK",
+  "update_terakhir": "2026-12-31",
+  "kapasitas_total": 6,
+  "items": [
+    { "id": "Box_A1", "nama": "Paket Elektronik", "rak": "A1", "stok": 25, "status": "Tersedia" },
+    { "id": "Box_A2", "nama": "Kardus Aksesori", "rak": "A2", "stok": 4, "status": "Menipis" },
+    { "id": "Box_B1", "nama": "Kabel Fiber Optic", "rak": "B1", "stok": 0, "status": "Habis" },
+    { "id": "Box_B2", "nama": "Router WiFi Dual-Band", "rak": "B2", "stok": 18, "status": "Tersedia" },
+    { "id": "Box_C1", "nama": "Power Supply Unit", "rak": "C1", "stok": 2, "status": "Menipis" },
+    { "id": "Box_C2", "nama": "Sensor IoT Gudang", "rak": "C2", "stok": 30, "status": "Tersedia" }
+  ]
+}
