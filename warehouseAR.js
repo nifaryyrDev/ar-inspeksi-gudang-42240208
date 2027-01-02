@@ -69,6 +69,9 @@ var SLOT_POSITIONS = {
 WarehouseAR.prototype.initialize = function () {
     // State internal & objek reusable untuk mencegah GC berat di update()
     this._cameraEntity = (this.entity && this.entity.camera) ? this.entity : this._findCameraEntity(this.app.root);
+    this._savedCamLayers = (this._cameraEntity && this._cameraEntity.camera && Array.isArray(this._cameraEntity.camera.layers))
+        ? this._cameraEntity.camera.layers.slice()
+        : null;
     this._rackRoot = null;
     this._floorPlane = null;
     this._boxMap = {};
@@ -213,8 +216,9 @@ WarehouseAR.prototype._makeMaterial = function (r, g, b, er, eg, eb) {
     var mat = new pc.StandardMaterial();
     mat.diffuse.set(r, g, b);
     mat.emissive.set(er || 0, eg || 0, eb || 0);
-    mat.roughness = 0.6;
-    mat.metalness = 0.1;
+    mat.useMetalness = true;
+    mat.metalness = 0.12;
+    mat.gloss = 0.4;
     mat.update();
     return mat;
 };
@@ -238,6 +242,7 @@ WarehouseAR.prototype._buildRackIfNeeded = function () {
 
     if (existingRoot) {
         this._rackRoot = existingRoot;
+        this._floorPlane = existingRoot.findByName('RackFloorPlane');
         this._rackAnchor.copy(existingRoot.getPosition());
         this._orbitTarget.set(this._rackAnchor.x, this._rackAnchor.y + 0.47, this._rackAnchor.z);
     } else if (firstManualBox) {
@@ -547,9 +552,19 @@ WarehouseAR.prototype._setCanvasTransparency = function (isTransparent) {
     document.body.style.backgroundColor = isTransparent ? 'transparent' : '#0f172a';
 
     if (this._cameraEntity && this._cameraEntity.camera) {
-        this._cameraEntity.camera.clearColor = isTransparent
+        var cam = this._cameraEntity.camera;
+        cam.clearColorBuffer = true;
+        cam.clearColor = isTransparent
             ? new pc.Color(0, 0, 0, 0)
             : new pc.Color(0.06, 0.09, 0.16, 1.0);
+
+        // Sembunyikan layer Skybox saat mode AR transparan agar feed WebRTC tidak tertutup skybox
+        if (this._savedCamLayers && typeof pc.LAYERID_SKYBOX !== 'undefined') {
+            var baseLayers = this._savedCamLayers.filter(function (id) {
+                return id !== pc.LAYERID_SKYBOX;
+            });
+            cam.layers = baseLayers;
+        }
     }
 };
 
